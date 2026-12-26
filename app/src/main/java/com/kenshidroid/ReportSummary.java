@@ -55,7 +55,7 @@ public final class ReportSummary {
             new Rule("VK_ERROR_DEVICE_LOST|DEVICE LOST|DeviceLost",
                     "The Vulkan driver crashed (device lost): try another driver or renderer in the instance settings."),
             new Rule("OutOfMemoryException|OutOfMemoryError|Out of memory",
-                    "The game ran out of memory: fewer texture-heavy mods, texture compression Low or Ultra low."),
+                    "The game ran out of memory: lower Texture quality in the instance settings, fewer texture-heavy mods."),
             new Rule("ReflectionTypeLoadException|Could not load file or assembly|TypeLoadException|MissingMethodException",
                     "A mod's code does not fit this game version (assembly load / missing method): check the mod versions."),
             new Rule("the game needs 1\\.3|No Vulkan 1\\.3 device",
@@ -106,6 +106,65 @@ public final class ReportSummary {
         }
         sb.append("===========================\n");
         return sb.toString();
+    }
+
+    /**
+     * The short summary in the bug report email's text, so a report can be answered without opening the zip: the main facts of
+     * {@link #build}, taken from its own lines so the two never disagree. Reads logs: not for the UI thread.
+     */
+    public static String forEmail(Context ctx, GameInstance gi) {
+        String[] report = build(ctx, gi, null).split("\n");
+        StringBuilder sb = new StringBuilder();
+        sb.append("Device: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
+          .append(", Android ").append(Build.VERSION.RELEASE).append('\n');
+        for (String label : new String[] { "Processor", "Phone GPU", "RAM", "KenshiDroid" })
+            emailLine(sb, label, reportValue(report, label));
+        String driver = reportValue(report, "Driver");
+        // "built-in: Turnip v26 b10, Mesa 26.3 (built-in) (libvulkan_freedreno.so)": the name alone.
+        if (driver != null) emailLine(sb, "Driver", driver.replaceAll(" \\([^()]*\\.so\\)$", "").replace(" (built-in)", ""));
+        if (gi != null) emailLine(sb, "Settings", emailSettings(gi.settings(), new File(gi.getGamePath())));
+        for (ApplicationExitInfo e : exits(ctx)) {
+            if (!isGameExit(e)) continue;
+            emailLine(sb, "Last exit", exitLine(e));
+            break;
+        }
+        String atEnd = reportValue(report, "At end");
+        if (atEnd != null) emailLine(sb, "At end", atEnd.replace("heat none, ", ""));
+        emailDiagnosis(sb, report);
+        return sb.toString().trim();
+    }
+
+    private static void emailLine(StringBuilder sb, String label, String value) {
+        if (value != null) sb.append(label).append(": ").append(value).append('\n');
+    }
+
+    /** The preset (or that args.txt replaces it), texture quality, 3D resolution and mod count, in one line. */
+    private static String emailSettings(InstanceSettings s, File gamePath) {
+        int scale = s.getKenshi3dScale();
+        if (scale <= 0) scale = com.kenshidroid.game.KenshiEngine.presetRenderScale(s.getKenshiPreset());
+        return (new File(gamePath, "args.txt").isFile() ? "args.txt" : com.kenshidroid.game.KenshiEngine.presetLabel(s.getKenshiPreset()))
+                + ", textures " + com.kenshidroid.game.KenshiEngine.textureQualityLabel(s.getKenshiTexQuality()).replaceAll(" \\(\\d+\\)$", "")
+                + ", 3D " + scale + " %, " + com.kenshidroid.game.KenshiEngine.activeMods(gamePath).size() + " mods";
+    }
+
+    /** The diagnosis, each finding without the advice after its colon (that is in report.txt). */
+    private static void emailDiagnosis(StringBuilder sb, String[] report) {
+        for (String line : report) {
+            if (line.startsWith("Device ")) break;   // the diagnosis stands above it
+            if (line.startsWith("Diagnosis: ")) sb.append(line).append('\n');
+            if (!line.startsWith("  - ")) continue;
+            int advice = line.indexOf(": ");
+            emailLine(sb, "Diagnosis", line.substring(4, advice < 0 ? line.length() : advice));
+        }
+    }
+
+    /** The value of report.txt's line with this label ("RAM      : ..."), or null without one. */
+    private static String reportValue(String[] report, String label) {
+        for (String line : report) {
+            int colon = line.indexOf(':');
+            if (colon > 0 && line.substring(0, colon).trim().equals(label)) return line.substring(colon + 1).trim();
+        }
+        return null;
     }
 
     // ---- instance ----
@@ -383,8 +442,8 @@ public final class ReportSummary {
             ApplicationExitInfo last = exits.get(0);
             switch (last.getReason()) {
                 case ApplicationExitInfo.REASON_LOW_MEMORY:
-                    findings.add("Android closed the app for memory at the last exit (low-memory kill): close other apps,"
-                            + " set texture compression to Low or Ultra low, fewer texture-heavy mods.");
+                    findings.add("Android closed the app for memory at the last exit (low-memory kill): "
+                            + memoryAdvice(gi));
                     break;
                 case ApplicationExitInfo.REASON_CRASH_NATIVE:
                     findings.add("The last exit was a native crash (" + exitLine(last) + "): the game logs stop without an error.");
@@ -406,8 +465,7 @@ public final class ReportSummary {
                 if (e.getReason() == ApplicationExitInfo.REASON_LOW_MEMORY && isGameExit(e)) kills++;
             if (kills >= 2 && last.getReason() != ApplicationExitInfo.REASON_LOW_MEMORY)
                 findings.add("Android closed the game for memory " + kills + " times in the last " + exits.size()
-                        + " exits (often while loading mods): close other apps, set texture compression to Ultra low,"
-                        + " fewer texture-heavy mods.");
+                        + " exits: " + memoryAdvice(gi));
             else if (kills >= 2)
                 findings.add("It was not the first memory kill: " + kills + " in the last " + exits.size() + " exits.");
         }
@@ -428,6 +486,14 @@ public final class ReportSummary {
         StringBuilder sb = new StringBuilder("Diagnosis:\n");
         for (String f : findings) sb.append("  - ").append(f).append('\n');
         return sb.toString();
+    }
+
+    /** What helps against Android closing the game for memory, with only the settings that can still go lower. */
+    private static String memoryAdvice(GameInstance gi) {
+        boolean lowest = gi != null && gi.settings().getKenshiTexQuality() >= com.kenshidroid.game.KenshiEngine.LOWEST_TEXTURES;
+        return "restart the phone and close other apps, fewer texture-heavy mods, "
+                + (lowest ? "Texture quality is already the lowest (the phone has too little free memory)."
+                          : "lower Texture quality in the instance settings.");
     }
 
     /** What the chosen driver and the phone's own Vulkan version say, also when no log does. */

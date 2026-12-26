@@ -120,11 +120,16 @@ public class BugReportFragment extends Fragment {
         return new SimpleDateFormat("ddMMyyyy_HHmm", Locale.US).format(new Date());
     }
 
-    private static String device(@Nullable GameInstance instance) {
-        return "Device: " + Build.MANUFACTURER + " " + Build.MODEL
-                + "\nAndroid: " + Build.VERSION.RELEASE
-                + "\nKenshiDroid: " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")"
-                + (instance != null ? "\nInstance: " + instance.getName() : "");
+    /** The email's short summary; reads logs, so off the UI thread. The bare device lines if it fails. */
+    private static String summary(Context app, @Nullable GameInstance instance) {
+        try {
+            return com.kenshidroid.ReportSummary.forEmail(app, instance);
+        } catch (Throwable t) {
+            return "Device: " + Build.MANUFACTURER + " " + Build.MODEL
+                    + "\nAndroid: " + Build.VERSION.RELEASE
+                    + "\nKenshiDroid: " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")"
+                    + (instance != null ? "\nInstance: " + instance.getName() : "");
+        }
     }
 
     // ---- by email ----
@@ -133,11 +138,10 @@ public class BugReportFragment extends Fragment {
         GameInstance instance = selected();
         Context app = requireContext().getApplicationContext();
         String stamp = timestamp();
-        if (instance == null) { startEmail(null, null); return; }
         Toast.makeText(app, R.string.bug_report_preparing, Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             Uri attach = null;
-            try {
+            if (instance != null) try {
                 // Building the zip can read multi-MB game logs, so it runs off the UI thread.
                 File dir = new File(app.getCacheDir(), "reports");
                 if (dir.isDirectory() || dir.mkdirs()) {
@@ -151,12 +155,13 @@ public class BugReportFragment extends Fragment {
                 attach = null;   // no logs: the text report still goes
             }
             final Uri fAttach = attach;
+            final String summary = summary(app, instance);
             android.app.Activity act = getActivity();
-            if (act != null) act.runOnUiThread(() -> startEmail(instance, fAttach));
+            if (act != null) act.runOnUiThread(() -> startEmail(summary, fAttach));
         }, "bug-report").start();
     }
 
-    private void startEmail(@Nullable GameInstance instance, @Nullable Uri attachment) {
+    private void startEmail(String summary, @Nullable Uri attachment) {
         if (!isAdded()) return;
         String[] to = {getString(R.string.bug_report_email)};
         String subject = getString(R.string.bug_report_subject,
@@ -165,7 +170,7 @@ public class BugReportFragment extends Fragment {
         // description in English too, so reports need no translating.
         android.content.res.Configuration en = new android.content.res.Configuration(getResources().getConfiguration());
         en.setLocale(Locale.ENGLISH);
-        String body = requireContext().createConfigurationContext(en).getString(R.string.bug_report_body, device(instance));
+        String body = requireContext().createConfigurationContext(en).getString(R.string.bug_report_body, summary);
         Intent i = new Intent(Intent.ACTION_SEND);
         i.setType("application/zip");
         i.putExtra(Intent.EXTRA_EMAIL, to);

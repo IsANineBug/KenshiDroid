@@ -130,9 +130,12 @@ public final class KenshiEngine {
     }
 
     /** MeitouClient's names of its texture levels (--texture-quality 0..4), for a report. */
-    private static final String[] TEXTURE_LEVELS = { "Maximum", "High", "Medium", "Low", "Fugly" };
+    private static final String[] TEXTURE_LEVELS = { "Maximum", "High", "Medium", "Low", "Lowest" };
 
-    /** The texture level for a report: MeitouClient's name of it. */
+    /** The lowest texture level (MeitouClient calls it Fugly). */
+    public static final int LOWEST_TEXTURES = TEXTURE_LEVELS.length - 1;
+
+    /** The texture level for a report, named as in the instance settings. */
     public static String textureQualityLabel(int level) {
         return level >= 0 && level < TEXTURE_LEVELS.length ? TEXTURE_LEVELS[level] + " (" + level + ")" : String.valueOf(level);
     }
