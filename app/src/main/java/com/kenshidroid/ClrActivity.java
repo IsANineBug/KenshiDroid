@@ -246,6 +246,11 @@ public class ClrActivity extends Activity {
             // Android 13). W^X is a hardening feature the game gains nothing from; startup is a bit
             // faster without it.
             android.system.Os.setenv("DOTNET_EnableWriteXorExecute", "0", true);
+            // A phone sold with 8 GB or less (it reports about 7 to 7.5): the garbage collector compacts the heap sooner,
+            // for less memory and now and then a longer pause (0 off .. 9; MeitouClient's docs/engine.md measured 5).
+            android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
+            ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(memory);
+            if (memory.totalMem < 8L << 30) android.system.Os.setenv("DOTNET_GCConserveMemory", "5", true);
             // Harmony's MonoMod drops a native helper into /tmp, which Android does not have
             // (mkstemp: permission denied, every patch failed); librdglibc swaps the helper there.
             File monomodDrop = new File(getCacheDir(), "monomod");
@@ -288,6 +293,7 @@ public class ClrActivity extends Activity {
             // instance, as its files are named by their content. Unused on a GPU that reads BC.
             android.system.Os.setenv("KENSHIDROID_BC_CACHE_DIR",
                     new File(getFilesDir(), "bc_cache").getCanonicalPath(), true);
+            applyUserVariables(gi.settings().getEnvVars());
             String[] args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality(),
                     gi.settings().getKenshiPreset(), gi.settings().getKenshi3dScale(), gi.settings().getFpsCap(),
                     gi.settings().getKenshiPerformanceDiagnostics(), gi.settings().getKenshiMobileHud());
@@ -304,6 +310,27 @@ public class ClrActivity extends Activity {
         } catch (Throwable t) {
             Log.e(TAG, "start failed", t);
             append("\n=== could not start: " + t + " ===\n");
+        }
+    }
+
+    /**
+     * The player's own variables (Settings, Advanced: KEY=VALUE pairs separated by spaces), after all of ours so they win, and
+     * before the runtime starts: .NET reads its DOTNET_ ones only then. Each is logged, so a report shows them.
+     */
+    private static void applyUserVariables(String variables) {
+        if (variables == null) return;
+        for (String pair : variables.trim().split("\\s+")) {
+            int eq = pair.indexOf('=');
+            if (eq <= 0) {
+                if (!pair.isEmpty()) Log.w(TAG, "launch variable skipped, not KEY=VALUE: " + pair);
+                continue;
+            }
+            try {
+                android.system.Os.setenv(pair.substring(0, eq), pair.substring(eq + 1), true);
+                Log.i(TAG, "launch variable " + pair);
+            } catch (android.system.ErrnoException e) {
+                Log.w(TAG, "launch variable not set: " + pair, e);
+            }
         }
     }
 

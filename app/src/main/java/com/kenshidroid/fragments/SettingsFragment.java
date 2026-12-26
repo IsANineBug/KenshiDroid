@@ -134,9 +134,8 @@ public class SettingsFragment extends Fragment {
         // Audio has no UI: it's always on. Raw Vorbis decodes clean since the box64 qsort_r fix, so the
         // launcher loads the libasound→AAudio shim on every launch (GameLauncher) — no toggle, no pack.
 
-        // Advanced: per-instance extra env vars (KEY=VALUE, space-separated). Applied last in
-        // GameLauncher so they override the box64 defaults. Diagnostic/perf knob (e.g.
-        // BOX64_DYNAREC_ALIGNED_ATOMICS=1 for the Mali/Cortex save bug, or BOX64_DYNAREC_STRONGMEM=2).
+        // Advanced: per-instance extra env vars (KEY=VALUE, space-separated). ClrActivity applies them after its
+        // own, before .NET starts. Diagnostic/perf knob (e.g. DOTNET_GCConserveMemory=5).
         final android.widget.EditText etEnv = view.findViewById(R.id.et_env_vars);
         String envCur = inst.getEnvVars();
         etEnv.setText(envCur != null ? envCur : "");

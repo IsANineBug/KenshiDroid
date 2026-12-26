@@ -214,7 +214,7 @@
     <string name="debug_mode">Modo de depuração (registro detalhado)</string>
     <string name="env_vars_title">Avançado: variáveis de inicialização extras</string>
     <string name="env_vars_hint">Pares CHAVE=VALOR (separados por espaços), aplicados ao iniciar e com prioridade sobre os valores padrão. Para testes de diagnóstico: deixe vazio se não souber o que está fazendo. </string>
-    <string name="env_vars_hint_example">ex.: BOX64_DYNAREC_ALIGNED_ATOMICS=1</string>
+    <string name="env_vars_hint_example">ex.: DOTNET_GCConserveMemory=5</string>
 
     <!-- Settings cards -->
     <string name="card_video">Vídeo</string>

@@ -211,7 +211,7 @@
     <string name="debug_mode">调试模式（详细日志）</string>
     <string name="env_vars_title">高级：额外的启动变量</string>
     <string name="env_vars_hint">KEY=VALUE 形式（用空格分隔），启动时应用并覆盖默认值。用于诊断测试——除非你清楚自己在做什么，否则请留空。</string>
-    <string name="env_vars_hint_example">例如 BOX64_DYNAREC_ALIGNED_ATOMICS=1</string>
+    <string name="env_vars_hint_example">例如 DOTNET_GCConserveMemory=5</string>
 
     <!-- Settings cards -->
     <string name="card_video">视频</string>

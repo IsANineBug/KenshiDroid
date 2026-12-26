@@ -52,7 +52,8 @@ public final class StateLog {
         }
     }
 
-    /** "state at 4.5 min: heat moderate (headroom 0.82), battery 41.5 C, game 4.6 GB (0.3 in swap), system free 2.1 of 10.9 GB". */
+    /** "state at 4.5 min: heat moderate (headroom 0.82), battery 41.5 C, game 4.6 GB (0.3 in swap), system free 2.1 of 10.9 GB;
+     * anonymous 3.1 GB, files 0.4 GB, shared 0.8 GB, native heap 1.2 GB": what the memory in RAM is, and what malloc has given out. */
     private static String line(Context app, PowerManager pm, ActivityManager am, double minutes) {
         int status = pm.getCurrentThermalStatus();
         String heat = status >= 0 && status < HEAT.length ? HEAT[status] : String.valueOf(status);
@@ -61,12 +62,15 @@ public final class StateLog {
         int tenths = battery != null ? battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE) : Integer.MIN_VALUE;
         ActivityManager.MemoryInfo mem = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(mem);
-        return String.format(Locale.US, "state at %.1f min: heat %s (headroom %s), battery %s, game %.1f GB (%.1f in swap), system free %.1f of %.1f GB%s",
+        return String.format(Locale.US, "state at %.1f min: heat %s (headroom %s), battery %s, game %.1f GB (%.1f in swap), system free %.1f of %.1f GB%s"
+                + "; anonymous %.1f GB, files %.1f GB, shared %.1f GB, native heap %.1f GB",
                 minutes, heat, Float.isNaN(headroom) ? "unknown" : String.format(Locale.US, "%.2f", headroom),
                 tenths == Integer.MIN_VALUE ? "unknown" : String.format(Locale.US, "%.1f C", tenths / 10.0),
                 statusKb("VmRSS:") / (1024.0 * 1024.0), statusKb("VmSwap:") / (1024.0 * 1024.0),
                 mem.availMem / 1073741824.0, mem.totalMem / 1073741824.0,
-                mem.lowMemory ? ", low memory" : "");
+                mem.lowMemory ? ", low memory" : "",
+                statusKb("RssAnon:") / (1024.0 * 1024.0), statusKb("RssFile:") / (1024.0 * 1024.0), statusKb("RssShmem:") / (1024.0 * 1024.0),
+                android.os.Debug.getNativeHeapAllocatedSize() / 1073741824.0);
     }
 
     /**

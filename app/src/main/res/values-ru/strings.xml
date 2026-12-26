@@ -206,7 +206,7 @@
     <string name="debug_mode">Режим отладки (подробный лог)</string>
     <string name="env_vars_title">Дополнительно: переменные запуска</string>
     <string name="env_vars_hint">Пары KEY=VALUE (через пробел), применяются при запуске и переопределяют значения по умолчанию. Для тестов — оставьте пустым, если не уверены. </string>
-    <string name="env_vars_hint_example">напр. BOX64_DYNAREC_ALIGNED_ATOMICS=1</string>
+    <string name="env_vars_hint_example">напр. DOTNET_GCConserveMemory=5</string>
 
     <!-- Settings cards -->
     <string name="card_video">Видео</string>

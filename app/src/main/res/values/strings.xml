@@ -230,7 +230,7 @@
     <string name="debug_mode">Debug mode (verbose log)</string>
     <string name="env_vars_title">Advanced: extra launch variables</string>
     <string name="env_vars_hint">KEY=VALUE pairs (space-separated), applied on launch and overriding the defaults. For diagnostics tests — leave empty unless you know what you\'re doing. </string>
-    <string name="env_vars_hint_example">e.g. BOX64_DYNAREC_ALIGNED_ATOMICS=1</string>
+    <string name="env_vars_hint_example">e.g. DOTNET_GCConserveMemory=5</string>
 
     <!-- Settings cards -->
     <string name="card_video">Video</string>

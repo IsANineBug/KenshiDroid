@@ -291,7 +291,11 @@ public final class ReportSummary {
                         Integer.parseInt(m.group(1)) / 1024.0, Integer.parseInt(m.group(2)) / 1024.0);
             } catch (IOException ignored) { }
         }
-        return "game process " + process + " at the last exit, GPU " + gpu + " in the latest run";
+        String heap = null;
+        java.util.regex.Matcher net = Pattern.compile("memory {4}\\.NET heap (\\d+) MB, (\\d+) MB committed").matcher(kenshiNativeTail());
+        while (net.find()) heap = String.format(Locale.US, "%.1f GB (%.1f GB committed)",
+                Integer.parseInt(net.group(1)) / 1024.0, Integer.parseInt(net.group(2)) / 1024.0);
+        return "game process " + process + " at the last exit, GPU " + gpu + (heap != null ? ", .NET " + heap : "") + " in the latest run";
     }
 
     /** native_engine.log of the latest run's end (the last TAIL_BYTES), "" without one. */

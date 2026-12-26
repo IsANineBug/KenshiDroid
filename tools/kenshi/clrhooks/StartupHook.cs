@@ -6,11 +6,13 @@
 //  - a first run gets a settings file with what a phone needs to differ from the desktop defaults;
 //  - Harmony: MonoMod inside it P/Invokes glibc's "libc" (and "libdl.so.2"), which go to librdglibc.so, and it
 //    refuses to work on the OS it detects as Android although its Linux arm64 support fits: the detected OS is
-//    set to Linux. Both when 0Harmony is loaded, before its first use.
+//    set to Linux. Both when 0Harmony is loaded, before its first use;
+//  - .NET's own memory goes to the log every 30 s, beside the launcher's "KenshiDroid/state" lines.
 using System;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 internal static class StartupHook
 {
@@ -28,8 +30,21 @@ internal static class StartupHook
         }
 
         AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoad;
+        s_memoryLog = new Timer(_ => LogMemory(), null, MemoryLogMs, MemoryLogMs);
         Console.WriteLine(Tag + ": ready");
     }
+
+    // ---- memory ---------------------------------------------------------------------------------
+
+    const int MemoryLogMs = 30_000;
+
+    static Timer? s_memoryLog;   // kept: a timer nobody holds is collected
+
+    // "memory    .NET heap 812 MB, 1204 MB committed, 5 full collections" (ReportSummary reads it). Committed is as of
+    // the last collection.
+    static void LogMemory() =>
+        Console.WriteLine($"memory    .NET heap {GC.GetTotalMemory(false) >> 20} MB, {GC.GetGCMemoryInfo().TotalCommittedBytes >> 20} MB committed, "
+            + $"{GC.CollectionCount(2)} full collections");
 
     // ---- data folder ----------------------------------------------------------------------------
 
