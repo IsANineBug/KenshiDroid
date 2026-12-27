@@ -416,12 +416,18 @@ public final class ReportSummary {
                 sum / n, min, (n + 1) / 2, median, worst);
     }
 
-    /** Active Kenshi mods with a .dll in their folder: RE_Kenshi plugins, whose code MeitouClient does not run. */
+    /** Marks a mod written for MeitouClient, whose code it does run (the engine's ModList.CodeManifestFile). */
+    private static final String MEITOU_MANIFEST = "meitou.json";
+
+    /**
+     * Active Kenshi mods with a .dll in their folder and no Meitou manifest: RE_Kenshi plugins, whose code
+     * MeitouClient does not run.
+     */
     private static List<String> kenshiDllMods(File gamePath) {
         List<String> out = new java.util.ArrayList<>();
         for (String mod : com.kenshidroid.game.KenshiEngine.activeMods(gamePath)) {
             File dir = new File(new File(gamePath, "mods"), mod);
-            if (hasDll(dir, 3)) out.add(mod);
+            if (!new File(dir, MEITOU_MANIFEST).isFile() && hasDll(dir, 3)) out.add(mod);
         }
         return out;
     }
