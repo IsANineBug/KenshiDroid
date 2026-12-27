@@ -7,6 +7,13 @@
     <color name="rd_on_primary">#2B2422</color>
     <color name="rd_primary_container">#FFDBCF</color>
     <color name="rd_on_primary_container">#3A1206</color>
+    <!-- A button pressed in: the choice in force. -->
+    <color name="rd_pressed">#7E402B</color>
+    <color name="rd_on_pressed">#FFFFFF</color>
+    <!-- The light below the graphics settings. -->
+    <color name="advice_green">#43A047</color>
+    <color name="advice_yellow">#F9A825</color>
+    <color name="advice_red">#E53935</color>
     <color name="rd_secondary">#554742</color>
     <color name="md_theme_secondary">#554742</color>
     <color name="md_theme_onSecondary">#FFFFFF</color>

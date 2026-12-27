@@ -8,6 +8,8 @@
     <color name="rd_on_primary">#2B2422</color>
     <color name="rd_primary_container">#7A3A24</color>
     <color name="rd_on_primary_container">#FFDBCF</color>
+    <color name="rd_pressed">#7A3A24</color>
+    <color name="rd_on_pressed">#FFDBCF</color>
     <color name="rd_secondary">#B9AEAA</color>
     <color name="md_theme_secondary">#CFC3BF</color>
     <color name="md_theme_onSecondary">#352D2B</color>

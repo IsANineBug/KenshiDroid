@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Graphics choice buttons: the label on either background. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/rd_on_pressed" android:state_enabled="false" />
+    <item android:color="@color/rd_on_primary" />
+</selector>

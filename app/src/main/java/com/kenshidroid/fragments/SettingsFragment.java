@@ -330,14 +330,17 @@ public class SettingsFragment extends Fragment {
 
         // FPS cap: three radio buttons — 30 / 60 / No limit (0 = off). Takes effect on next launch.
         android.widget.RadioGroup rgFps = view.findViewById(R.id.rg_fps_cap);
-        int curCap = inst.getFpsCap();
+        final GameInstance shown = engineInstance;
+        boolean kenshi = shown != null && com.kenshidroid.game.KenshiEngine.isKenshi(shown);
+        int curCap = kenshi ? new com.kenshidroid.game.KenshiGraphics(shown).fps() : inst.getFpsCap();
         if (curCap == 30)      rgFps.check(R.id.rb_fps_30);
         else if (curCap == 60) rgFps.check(R.id.rb_fps_60);
-        else                   rgFps.check(R.id.rb_fps_off);
+        else if (curCap == 0)  rgFps.check(R.id.rb_fps_off);   // else a limit of the player's own, set in the game
         rgFps.setOnCheckedChangeListener((group, checkedId) -> {
             int cap = (checkedId == R.id.rb_fps_30) ? 30
                     : (checkedId == R.id.rb_fps_60) ? 60 : 0;
-            inst.setFpsCap(cap);
+            if (kenshi) new com.kenshidroid.game.KenshiGraphics(shown).chooseFps(cap);
+            else inst.setFpsCap(cap);
         });
     }
 
@@ -362,8 +365,8 @@ public class SettingsFragment extends Fragment {
      */
     /**
      * Kenshi's graphics, four cards in place of RimWorld's texture card (card_texq): the preset, then
-     * MeitouClient's five texture levels (InstanceSettings.getKenshiTexQuality), the 3D resolution and the Vulkan
-     * driver, all three folded.
+     * MeitouClient's five texture levels, the 3D resolution and the Vulkan driver, all three folded. The first three
+     * show what the game's own settings hold, and a choice is written into them once (game.KenshiGraphics).
      */
     private void bindKenshiTextures(View view, GameInstance gi) {
         com.kenshidroid.InstanceSettings inst = gi.settings();
@@ -380,13 +383,7 @@ public class SettingsFragment extends Fragment {
         foldable(view.findViewById(R.id.tv_kq_header), view.findViewById(R.id.ll_kq_body), R.string.kq_label);
         foldable(view.findViewById(R.id.tv_k3_header), view.findViewById(R.id.ll_k3_body), R.string.k3_label);
         foldable(view.findViewById(R.id.tv_kd_header), view.findViewById(R.id.ll_kd_body), R.string.kd_label);
-        android.widget.RadioGroup group = view.findViewById(R.id.rg_texq_kenshi);
-        final int[] ids = { R.id.rb_kq_0, R.id.rb_kq_1, R.id.rb_kq_2, R.id.rb_kq_3, R.id.rb_kq_4 };
-        group.check(ids[inst.getKenshiTexQuality()]);
-        group.setOnCheckedChangeListener((g, checkedId) -> {
-            for (int level = 0; level < ids.length; level++)
-                if (ids[level] == checkedId) inst.setKenshiTexQuality(level);
-        });
+        com.kenshidroid.game.KenshiGraphics now = new com.kenshidroid.game.KenshiGraphics(gi);
 
         bindKenshiDriver(view, gi);
         if (getArguments() != null && getArguments().getBoolean(ARG_PICK_DRIVER)) {
@@ -406,20 +403,128 @@ public class SettingsFragment extends Fragment {
             ((RadioButton) view.findViewById(scaleIds[i])).setText(
                     com.kenshidroid.InstanceSettings.KENSHI_3D_SCALES[i] + " %");
         for (int i = 0; i < scaleIds.length; i++)
-            if (com.kenshidroid.InstanceSettings.KENSHI_3D_SCALES[i] == inst.getKenshi3dScale()) scales.check(scaleIds[i]);
+            if (com.kenshidroid.InstanceSettings.KENSHI_3D_SCALES[i] == now.scale()) scales.check(scaleIds[i]);
         scales.setOnCheckedChangeListener((g, checkedId) -> {
             for (int i = 0; i < scaleIds.length; i++)
-                if (scaleIds[i] == checkedId) inst.setKenshi3dScale(com.kenshidroid.InstanceSettings.KENSHI_3D_SCALES[i]);
+                if (scaleIds[i] == checkedId)
+                    new com.kenshidroid.game.KenshiGraphics(gi).chooseScale(com.kenshidroid.InstanceSettings.KENSHI_3D_SCALES[i]);
+            showKenshiGraphics(view, gi);
         });
 
-        // The graphics preset (KenshiEngine.presetArgs): Minimal, Medium, High, Ultra.
-        android.widget.RadioGroup presets = view.findViewById(R.id.rg_kenshi_preset);
-        final int[] presetIds = { R.id.rb_kp_0, R.id.rb_kp_1, R.id.rb_kp_2, R.id.rb_kp_3 };
-        presets.check(presetIds[inst.getKenshiPreset()]);
-        presets.setOnCheckedChangeListener((g, checkedId) -> {
-            for (int level = 0; level < presetIds.length; level++)
-                if (presetIds[level] == checkedId) inst.setKenshiPreset(level);
+        // The presets (KenshiEngine.presetArgs) and the texture levels, a button each: the one in force is pressed in. After a change in the
+        // game no preset is.
+        android.widget.LinearLayout presets = view.findViewById(R.id.ll_kp_choices);
+        int suits = com.kenshidroid.game.KenshiAdvice.preset(requireContext());
+        for (int i = 0; i < PRESET_NAMES.length; i++) {
+            final int level = i;
+            String note = getString(i == suits ? R.string.kp_note_advised : PRESET_NOTES[i]);
+            addChoice(presets, PRESET_NAMES[i], note, com.kenshidroid.game.KenshiAdvice.describe(requireContext(), i), v -> {
+                new com.kenshidroid.game.KenshiGraphics(gi).choosePreset(level);
+                scales.check(scaleIds[0]);   // the preset's again
+                showKenshiGraphics(view, gi);
+            });
+        }
+        android.widget.LinearLayout textures = view.findViewById(R.id.ll_kq_choices);
+        int finest = com.kenshidroid.game.KenshiAdvice.textures(requireContext());
+        for (int i = 0; i < TEXTURE_NAMES.length; i++) {
+            final int level = i;
+            String size = i == 0 ? getString(R.string.kq_note_full) : getString(R.string.kq_note_part, "1/" + (1 << i));
+            addChoice(textures, TEXTURE_NAMES[i], i == finest ? getString(R.string.kq_note_advised, size) : size, null, v -> {
+                new com.kenshidroid.game.KenshiGraphics(gi).chooseTextures(level);
+                showKenshiGraphics(view, gi);
+            });
+        }
+        showKenshiGraphics(view, gi);
+    }
+
+    private static final int[] PRESET_NAMES = { R.string.kp_minimal, R.string.kp_medium, R.string.kp_high, R.string.kp_ultra };
+    private static final int[] PRESET_NOTES =
+            { R.string.kp_note_minimal, R.string.kp_note_medium, R.string.kp_note_high, R.string.kp_note_ultra };
+    private static final int[] TEXTURE_NAMES =
+            { R.string.kq_max, R.string.kq_high, R.string.kq_medium, R.string.kq_low, R.string.kq_fugly };
+
+    /** Adds a button with a few words beside it; {@code details}, if any, unfold when those are tapped. */
+    private void addChoice(android.widget.LinearLayout list, int name, String note, String details, View.OnClickListener choose) {
+        View row = getLayoutInflater().inflate(R.layout.item_kenshi_choice, list, false);
+        android.widget.Button button = row.findViewById(R.id.btn_choice);
+        button.setText(name);
+        button.setOnClickListener(choose);
+        ((TextView) row.findViewById(R.id.tv_choice_note)).setText(note);
+        if (details != null) {
+            TextView text = row.findViewById(R.id.tv_choice_details);
+            text.setText(details);
+            unfoldable(row.findViewById(R.id.ll_choice_header), row.findViewById(R.id.iv_choice_expand), text);
+        }
+        list.addView(row);
+    }
+
+    /** Shows {@code arrow}; a tap on {@code header} opens or closes {@code details}. */
+    private static void unfoldable(View header, android.widget.ImageView arrow, View details) {
+        arrow.setVisibility(View.VISIBLE);
+        arrow.setImageResource(R.drawable.mt_icon_expand_more);
+        details.setVisibility(View.GONE);
+        header.setOnClickListener(v -> {
+            boolean open = details.getVisibility() != View.VISIBLE;
+            details.setVisibility(open ? View.VISIBLE : View.GONE);
+            arrow.setImageResource(open ? R.drawable.mt_icon_expand_less : R.drawable.mt_icon_expand_more);
         });
+    }
+
+    /** Presses in the buttons of the preset and texture level in force, and says below them what is in force and whether it suits the phone. */
+    private void showKenshiGraphics(View view, GameInstance gi) {
+        android.content.Context context = requireContext();
+        com.kenshidroid.game.KenshiGraphics now = new com.kenshidroid.game.KenshiGraphics(gi);
+        int preset = now.preset(), level = now.textures();
+        press(view.findViewById(R.id.ll_kp_choices), preset);
+        press(view.findViewById(R.id.ll_kq_choices), level);
+
+        com.kenshidroid.game.KenshiAdvice.Verdict verdict = com.kenshidroid.game.KenshiAdvice.judge(context, now);
+        int suits = com.kenshidroid.game.KenshiAdvice.preset(context);
+        showStatus(view.findViewById(R.id.kp_status),
+                preset < 0 ? getString(R.string.kp_own) : getString(R.string.kp_now, getString(PRESET_NAMES[preset])), verdict.light,
+                verdict.excess.isEmpty() ? "" : verdict.excess + "\n" + getString(R.string.kp_advice_how, getString(PRESET_NAMES[suits])));
+
+        // Three different levels set in the game: no button is pressed, and the line names each.
+        int[] mixed = level < 0 ? now.mixedTextures() : null;
+        int best = com.kenshidroid.game.KenshiAdvice.textures(context);
+        int finest = mixed == null ? level : Math.min(mixed[0], Math.min(mixed[1], mixed[2]));
+        int light = finest < 0 ? com.kenshidroid.game.KenshiAdvice.UNKNOWN
+                : com.kenshidroid.game.KenshiAdvice.judgeTextures(context, now, finest);
+        showStatus(view.findViewById(R.id.kq_status), mixed != null
+                        ? getString(R.string.kq_mixed, getString(TEXTURE_NAMES[mixed[0]]), getString(TEXTURE_NAMES[mixed[1]]),
+                                getString(TEXTURE_NAMES[mixed[2]]))
+                        : level < 0 ? getString(R.string.kp_own) : getString(R.string.kp_now, getString(TEXTURE_NAMES[level])),
+                light, light > 0 ? getString(R.string.kq_advice_how, getString(TEXTURE_NAMES[best])) : "");
+    }
+
+    /** The choice in force is pressed in: its button is disabled and darker (AppTheme.Button.Choice). */
+    private static void press(android.widget.LinearLayout choices, int chosen) {
+        for (int i = 0; i < choices.getChildCount(); i++)
+            choices.getChildAt(i).findViewById(R.id.btn_choice).setEnabled(i != chosen);
+    }
+
+    /** {@code light} is one of KenshiAdvice's; UNKNOWN shows none. */
+    private static void showStatus(View status, String now, int light, String details) {
+        ((TextView) status.findViewById(R.id.tv_status_now)).setText(now);
+        View row = status.findViewById(R.id.ll_status_light);
+        android.widget.ImageView arrow = status.findViewById(R.id.iv_status_expand);
+        TextView text = status.findViewById(R.id.tv_status_details);
+        text.setText(details);
+        text.setVisibility(View.GONE);
+        row.setVisibility(light < 0 ? View.GONE : View.VISIBLE);
+        if (light < 0) return;
+        final int[] colors = { R.color.advice_green, R.color.advice_yellow, R.color.advice_red };
+        final int[] words = { R.string.kp_advice_ok, R.string.kp_advice_a_little, R.string.kp_advice_lower };
+        ((android.widget.ImageView) status.findViewById(R.id.iv_status_dot)).setImageTintList(
+                androidx.core.content.ContextCompat.getColorStateList(status.getContext(), colors[light]));
+        ((TextView) status.findViewById(R.id.tv_status_advice)).setText(words[light]);
+        if (details.isEmpty()) {
+            arrow.setVisibility(View.GONE);
+            row.setOnClickListener(null);
+            row.setClickable(false);
+        } else {
+            unfoldable(row, arrow, text);
+        }
     }
 
     /** A card folded under its header: tapping the header opens or closes {@code body}; the arrow shows which. */

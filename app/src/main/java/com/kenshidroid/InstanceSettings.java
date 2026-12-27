@@ -189,8 +189,10 @@ public class InstanceSettings {
      * --low-end preset the instance starts with chose before this setting existed.
      */
     public int getKenshiTexQuality() {
-        return Math.max(0, Math.min(4, p.getInt(pfx + "kenshi_tex_quality", 3)));
+        return Math.max(0, Math.min(4, p.getInt(pfx + "kenshi_tex_quality", KENSHI_DEFAULT_TEXTURES)));
     }
+
+    public static final int KENSHI_DEFAULT_TEXTURES = 3;
 
     public void setKenshiTexQuality(int level) {
         p.edit().putInt(pfx + "kenshi_tex_quality", Math.max(0, Math.min(4, level))).apply();
@@ -203,6 +205,20 @@ public class InstanceSettings {
 
     public void setKenshiPreset(int level) {
         p.edit().putInt(pfx + "kenshi_preset", Math.max(0, Math.min(3, level))).apply();
+    }
+
+    // --- The last graphics choice (preset, textures, 3D, FPS) the game is to write into its own settings: what it covers and its id,
+    // "" before the first (game.KenshiGraphics) ---
+    public int getKenshiGraphicsPending() {
+        return p.getInt(pfx + "kenshi_graphics_pending", 0);
+    }
+
+    public String getKenshiGraphicsRequest() {
+        return p.getString(pfx + "kenshi_graphics_request", "");
+    }
+
+    public void setKenshiGraphicsRequest(int pending, String id) {
+        p.edit().putInt(pfx + "kenshi_graphics_pending", pending).putString(pfx + "kenshi_graphics_request", id).apply();
     }
 
     public boolean getKenshiPerformanceDiagnostics() {

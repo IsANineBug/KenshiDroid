@@ -355,11 +355,12 @@
     <string name="gog_no_kenshi">No hay Kenshi en esta cuenta de GOG.</string>
     <string name="download_instance_name_title">Nombre de la nueva instancia</string>
     <string name="kq_label">Calidad de texturas</string>
-    <string name="kq_max">Máxima (resolución completa)</string>
+    <string name="kq_max">Máxima</string>
     <string name="kq_high">Alta</string>
     <string name="kq_medium">Media</string>
-    <string name="kq_low">Baja (recomendada)</string>
+    <string name="kq_low">Baja</string>
     <string name="kq_fugly">La más baja</string>
+    <string name="kq_mixed">En uso ahora, elegidas en el juego: personajes: %1$s; terreno: %2$s; objetos y plantas: %3$s</string>
     <string name="kq_hint">El nivel de texturas con el que MeitouClient carga Kenshi, como en los ajustes gráficos del propio juego. Los niveles bajos usan menos memoria: en Máxima el teléfono puede quedarse sin memoria en ciudades grandes. Se aplica en el próximo inicio.</string>
     <string name="download_backup_zip">Guardar también una copia ZIP en Download/KenshiDroid, para volver a crear la instancia sin descargar (unos 12 GB más; %1$d GB libres)</string>
     <string name="editor_move_toolbar">Mover esta barra</string>
@@ -388,7 +389,43 @@
     <string name="kp_medium">Medio</string>
     <string name="kp_high">Alto</string>
     <string name="kp_ultra">Ultra</string>
-    <string name="kp_hint">Un preajuste cambia varias opciones gráficas a la vez (resolución 3D, distancia de dibujado de objetos y ciudades lejanas, partículas, detalle del agua; Ultra además sombras, oclusión ambiental, antialiasing, reflejos en el agua, densidad de la hierba, filtrado de texturas). Mínimo sirve para la mayoría de teléfonos; si el juego va fluido, prueba Medio o Alto, y Ultra en los teléfonos más potentes. Se aplica en el próximo inicio.</string>
+    <string name="kp_hint">Un preajuste cambia varias opciones gráficas a la vez: toca una flecha para ver cuáles. En el próximo inicio se escribe una sola vez en los ajustes del propio juego. Después mandas tú: lo que cambies en su menú de gráficos se queda.</string>
+    <string name="kp_own">Se usan tus propios ajustes</string>
+    <string name="kp_now">En uso ahora: %1$s</string>
+    <string name="kp_note_minimal">El más rápido, para la mayoría de teléfonos</string>
+    <string name="kp_note_medium">Si Mínimo va fluido</string>
+    <string name="kp_note_high">Sombras y luz, para teléfonos potentes</string>
+    <string name="kp_note_ultra">El más pesado, un tercio más lento que Alto</string>
+    <string name="kp_note_advised">Recomendado para tu teléfono</string>
+    <string name="kq_note_full">tamaño completo</string>
+    <string name="kq_note_part">%1$s del tamaño</string>
+    <string name="kq_note_advised">%1$s, recomendada para tu teléfono</string>
+    <string name="kp_on">sí</string>
+    <string name="kp_off">no</string>
+    <string name="kp_auto">auto</string>
+    <string name="kp_details">Ver detalles</string>
+    <string name="kp_advice_ok">Estos ajustes van bien con tu teléfono</string>
+    <string name="kp_advice_a_little">Mejor bajar un poco</string>
+    <string name="kp_advice_lower">Mejor bajar: demasiado para este teléfono</string>
+    <string name="kp_advice_how">Para ajustarlo todo de una vez, pulsa «%1$s».</string>
+    <string name="kq_advice_how">Para la memoria de este teléfono es mejor «%1$s».</string>
+    <!-- The options a preset sets, in the order of KenshiAdvice.OPTIONS. -->
+    <string-array name="kp_option_names">
+        <item>Resolución 3D</item>
+        <item>Distancia de los objetos</item>
+        <item>Alcance de las ciudades lejanas</item>
+        <item>Distancia del suelo detallado</item>
+        <item>Distancia de los árboles</item>
+        <item>Densidad de la hierba</item>
+        <item>Sombras</item>
+        <item>Calidad de las sombras</item>
+        <item>Oclusión ambiental</item>
+        <item>Rayos de luz</item>
+        <item>Antialiasing</item>
+        <item>Filtrado de texturas</item>
+        <item>Lluvia, polvo y otras partículas</item>
+        <item>Agua con olas</item>
+    </string-array>
     <string name="below_min_title">El teléfono no cumple los requisitos mínimos</string>
     <string name="below_min_msg">Kenshi necesita Vulkan 1.3 y un procesador no inferior a Snapdragon 865 o Dimensity 1000.\n\nEste teléfono: %1$s, Vulkan %2$s.</string>
     <string name="below_min_turnip">Con otro controlador el juego quizá arranque, pero con pocos FPS. Prueba el Turnip integrado.</string>

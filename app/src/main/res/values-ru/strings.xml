@@ -369,11 +369,12 @@
     <string name="instance_backup_failed">Zip не создан: %1$s</string>
     <string name="instance_backup_keepalive">Упаковка экземпляра Kenshi в zip</string>
     <string name="kq_label">Качество текстур</string>
-    <string name="kq_max">Максимальное (полное разрешение)</string>
+    <string name="kq_max">Максимальное</string>
     <string name="kq_high">Высокое</string>
     <string name="kq_medium">Среднее</string>
-    <string name="kq_low">Низкое (рекомендуется)</string>
+    <string name="kq_low">Низкое</string>
     <string name="kq_fugly">Самое низкое</string>
+    <string name="kq_mixed">Сейчас действуют свои, из игры: персонажи — %1$s, земля — %2$s, предметы и растения — %3$s</string>
     <string name="kq_hint">Уровень текстур, с которым MeitouClient загружает Kenshi, как в графических настройках самой игры. Чем ниже уровень, тем меньше памяти: на максимальном в больших городах телефону может не хватить памяти. Применяется при следующем запуске.</string>
     <string name="editor_move_toolbar">Передвинуть панель</string>
     <string name="gog_no_kenshi">В этом аккаунте GOG нет Kenshi.</string>
@@ -383,7 +384,43 @@
     <string name="kp_medium">Средний</string>
     <string name="kp_high">Высокий</string>
     <string name="kp_ultra">Ультра</string>
-    <string name="kp_hint">Пресет задаёт сразу несколько настроек графики (разрешение 3D, дальность прорисовки объектов и дальних городов, частицы, детализация воды; Ультра ещё тени, затенение, сглаживание, отражения в воде, густота травы, фильтрация текстур). Минимальный подходит большинству телефонов; если игра идёт плавно, попробуйте Средний или Высокий, а Ультра — на самых мощных телефонах. Применяется при следующем запуске.</string>
+    <string name="kp_hint">Пресет задаёт сразу несколько настроек графики: нажмите на стрелку, чтобы посмотреть какие. При следующем запуске он один раз запишется в настройки самой игры. Дальше всё решаете вы: что поменяете в её меню графики, то и останется.</string>
+    <string name="kp_own">Действуют свои настройки</string>
+    <string name="kp_now">Сейчас действует: %1$s</string>
+    <string name="kp_note_minimal">Самый быстрый, для большинства телефонов</string>
+    <string name="kp_note_medium">Если Минимальный идёт плавно</string>
+    <string name="kp_note_high">Тени и свет, для мощных телефонов</string>
+    <string name="kp_note_ultra">Самый тяжёлый, примерно на треть медленнее Высокого</string>
+    <string name="kp_note_advised">Рекомендуется для вашего телефона</string>
+    <string name="kq_note_full">полный размер</string>
+    <string name="kq_note_part">%1$s размера</string>
+    <string name="kq_note_advised">%1$s, рекомендуется для вашего телефона</string>
+    <string name="kp_on">вкл</string>
+    <string name="kp_off">выкл</string>
+    <string name="kp_auto">авто</string>
+    <string name="kp_details">Подробнее</string>
+    <string name="kp_advice_ok">Настройки подходят вашему телефону</string>
+    <string name="kp_advice_a_little">Лучше немного снизить</string>
+    <string name="kp_advice_lower">Лучше снизить: тяжело для этого телефона</string>
+    <string name="kp_advice_how">Чтобы исправить всё сразу, нажмите «%1$s».</string>
+    <string name="kq_advice_how">Для памяти этого телефона лучше «%1$s».</string>
+    <!-- The options a preset sets, in the order of KenshiAdvice.OPTIONS. -->
+    <string-array name="kp_option_names">
+        <item>Разрешение 3D</item>
+        <item>Дальность объектов</item>
+        <item>Дальность далёких городов</item>
+        <item>Дальность подробной земли</item>
+        <item>Дальность деревьев</item>
+        <item>Густота травы</item>
+        <item>Тени</item>
+        <item>Качество теней</item>
+        <item>Затенение в углах (AO)</item>
+        <item>Лучи света</item>
+        <item>Сглаживание</item>
+        <item>Фильтрация текстур</item>
+        <item>Дождь, пыль и другие частицы</item>
+        <item>Вода с волнами</item>
+    </string-array>
     <string name="below_min_title">Телефон ниже минимальных требований</string>
     <string name="below_min_msg">Kenshi нужен Vulkan 1.3 и процессор не слабее Snapdragon 865 или Dimensity 1000.\n\nУ вас: %1$s, Vulkan %2$s.</string>
     <string name="below_min_turnip">С другим драйвером игра, возможно, запустится, но FPS будет низким. Попробуйте встроенный Turnip.</string>

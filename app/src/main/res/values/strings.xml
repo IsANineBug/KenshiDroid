@@ -391,11 +391,12 @@
     <string name="instance_backup_failed">The zip was not made: %1$s</string>
     <string name="instance_backup_keepalive">Packing a Kenshi instance into a zip</string>
     <string name="kq_label">Texture quality</string>
-    <string name="kq_max">Maximum (full resolution)</string>
+    <string name="kq_max">Maximum</string>
     <string name="kq_high">High</string>
     <string name="kq_medium">Medium</string>
-    <string name="kq_low">Low (recommended)</string>
+    <string name="kq_low">Low</string>
     <string name="kq_fugly">Lowest</string>
+    <string name="kq_mixed">In force now, set in the game: characters – %1$s, terrain – %2$s, objects and plants – %3$s</string>
     <string name="kq_hint">The texture level MeitouClient loads Kenshi at, as in the game\'s own graphics settings. Lower levels take less memory: Maximum may run a phone out of memory in big towns. Applies at the next start.</string>
     <string name="editor_move_toolbar">Move this bar</string>
     <string name="gog_no_kenshi">No Kenshi in this GOG account.</string>
@@ -405,7 +406,43 @@
     <string name="kp_medium">Medium</string>
     <string name="kp_high">High</string>
     <string name="kp_ultra">Ultra</string>
-    <string name="kp_hint">A preset sets several graphics options at once (3D resolution, draw distance of objects and distant towns, particles, water detail; Ultra also shadows, ambient occlusion, anti-aliasing, water reflections, grass density, texture filtering). Minimal suits most phones; if the game runs smoothly, try Medium or High, and Ultra on the strongest phones. Applies at the next start.</string>
+    <string name="kp_hint">A preset sets several graphics options at once: tap an arrow to see which. The next start writes it into the game\'s own settings, once. After that the game is yours: whatever you change in its graphics menu stays.</string>
+    <string name="kp_own">Your own settings are in force</string>
+    <string name="kp_now">In force now: %1$s</string>
+    <string name="kp_note_minimal">Fastest, for most phones</string>
+    <string name="kp_note_medium">If Minimal runs smoothly</string>
+    <string name="kp_note_high">Shadows and light, for strong phones</string>
+    <string name="kp_note_ultra">Heaviest, about a third slower than High</string>
+    <string name="kp_note_advised">Suggested for your phone</string>
+    <string name="kq_note_full">full size</string>
+    <string name="kq_note_part">%1$s of the size</string>
+    <string name="kq_note_advised">%1$s, suggested for your phone</string>
+    <string name="kp_on">on</string>
+    <string name="kp_off">off</string>
+    <string name="kp_auto">auto</string>
+    <string name="kp_details">Show details</string>
+    <string name="kp_advice_ok">These settings suit your phone</string>
+    <string name="kp_advice_a_little">Better a little lower</string>
+    <string name="kp_advice_lower">Better lower: too heavy for this phone</string>
+    <string name="kp_advice_how">To set all of this at once, press “%1$s”.</string>
+    <string name="kq_advice_how">For the memory of this phone, “%1$s” is better.</string>
+    <!-- The options a preset sets, in the order of KenshiAdvice.OPTIONS. -->
+    <string-array name="kp_option_names">
+        <item>3D resolution</item>
+        <item>Object draw distance</item>
+        <item>Distant towns, range</item>
+        <item>Detailed ground, distance</item>
+        <item>Trees, distance</item>
+        <item>Grass density</item>
+        <item>Shadows</item>
+        <item>Shadow quality</item>
+        <item>Ambient occlusion</item>
+        <item>Light shafts</item>
+        <item>Anti-aliasing</item>
+        <item>Texture filtering</item>
+        <item>Rain, dust and other particles</item>
+        <item>Water with waves</item>
+    </string-array>
     <string name="below_min_title">Phone below the minimum requirements</string>
     <string name="below_min_msg">Kenshi needs Vulkan 1.3 and a processor no weaker than Snapdragon 865 or Dimensity 1000.\n\nThis phone: %1$s, Vulkan %2$s.</string>
     <string name="below_min_turnip">With another driver the game may start, but the frame rate will be low. Try the built-in Turnip.</string>

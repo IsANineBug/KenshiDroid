@@ -101,7 +101,9 @@ public class ClrActivity extends Activity {
         // turns Kenshi's camera, which the stick already does.
         kenshiGame = instanceName != null && com.kenshidroid.game.KenshiEngine.isKenshi(new GameInstance(instanceName));
         dragPan = (settings == null || settings.isDragPan()) && !kenshiGame;
-        float refresh = useFastestRefreshRate(settings != null ? settings.getFpsCap() : 0);
+        if (kenshiGame && savedInstanceState == null) askForMicrophone();
+        float refresh = useFastestRefreshRate(settings == null ? 0 : !kenshiGame ? settings.getFpsCap()
+                : Math.max(0, new com.kenshidroid.game.KenshiGraphics(new GameInstance(instanceName)).fps()));
         surface = new android.view.SurfaceView(this);
         // The instance's render size (Settings: render scale or a black-margin preset), as on the 1.6
         // native engine: the game draws into a smaller buffer that the compositor scales up; a preset
@@ -304,8 +306,8 @@ public class ClrActivity extends Activity {
                 android.system.Os.setenv("MESA_SHADER_CACHE_MAX_SIZE", "128M", true);
             }
             applyUserVariables(gi.settings().getEnvVars());
-            String[] args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality(),
-                    gi.settings().getKenshiPreset(), gi.settings().getKenshi3dScale(), gi.settings().getFpsCap(),
+            String[] args = kenshiArgs(new File(gamePath), new com.kenshidroid.game.KenshiGraphics(gi).args(),
+                    gi.settings().getKenshiTexQuality(), gi.settings().getKenshi3dScale(), gi.settings().getFpsCap(),
                     gi.settings().getKenshiPerformanceDiagnostics(), gi.settings().getKenshiMobileHud());
             PerformanceReport.begin(getFilesDir(), gi.getName(), java.util.Arrays.asList(args).contains("--log-spikes"));
             // This process's logcat into the instance from its start (game.NativeLog, native_engine.log): a native
@@ -348,16 +350,15 @@ public class ClrActivity extends Activity {
 
     // Back is Escape, as on a PC: the game's menu (quitting is there), not an instant close.
     /**
-     * MeitouClient's command line: the options in the instance's args.txt (one per line, # starts a comment), or the
-     * low-end preset without that file (the game's default graphics lose the Vulkan device on the Adreno driver tried
-     * so far, and the preset runs), then the instance's texture level (Settings: Texture quality, MeitouClient's
-     * 0..4), unless the options already choose one. Last, so it wins over the preset's own.
+     * MeitouClient's command line: the launcher's graphics choices the game has yet to write into its settings
+     * (KenshiGraphics.args: usually none), or the options in the instance's args.txt (one per line, # starts a comment)
+     * with the instance's texture level, 3D resolution and frame-rate cap, for each run, unless they choose their own.
      */
-    static String[] kenshiArgs(File game, int texLevel, int preset, int scale3d, int fpsCap, boolean diagnostics,
+    static String[] kenshiArgs(File game, List<String> graphics, int texLevel, int scale3d, int fpsCap, boolean diagnostics,
                                boolean mobileHud) {
         List<String> args = new java.util.ArrayList<>();
         File file = new File(game, "args.txt");
-        if (!file.isFile()) args.addAll(com.kenshidroid.game.KenshiEngine.presetArgs(preset));
+        if (!file.isFile()) args.addAll(graphics);
         else {
             try {
                 for (String line : java.nio.file.Files.readAllLines(file.toPath())) {
@@ -367,32 +368,26 @@ public class ClrActivity extends Activity {
             } catch (java.io.IOException e) {
                 Log.w(TAG, "cannot read " + file, e);
             }
-        }
-
-        // The 3D resolution chosen apart from the preset: last, so it wins over the preset's own (MeitouClient reads its
-        // command line in order). Options of args.txt that already choose one keep theirs.
-        if (scale3d > 0 && !(file.isFile() && args.contains("--render-scale"))) {
-            args.add("--render-scale");
-            args.add(String.valueOf(scale3d / 100f));
-        }
-
-        // The instance's frame-rate cap (Settings: Frame rate), for this run only: MeitouClient keeps its own limit
-        // (meitou.user.json, 150 by default) and ignores the refresh rate GLFW reports, which caps RimWorld. No cap
-        // leaves MeitouClient's; with its vsync on it applies none. Options of args.txt that already set one keep theirs.
-        if (fpsCap > 0 && !args.contains("--fps-limit")) {
-            args.add("--fps-limit");
-            args.add(String.valueOf(fpsCap));
+            if (scale3d > 0 && !args.contains("--render-scale")) {
+                args.add("--render-scale");
+                args.add(String.valueOf(scale3d / 100f));
+            }
+            // No cap leaves MeitouClient's own (meitou.user.json, 150 by default); with its vsync on it applies none.
+            if (fpsCap > 0 && !args.contains("--fps-limit")) {
+                args.add("--fps-limit");
+                args.add(String.valueOf(fpsCap));
+            }
+            boolean chosen = false;
+            for (String a : args) chosen |= a.endsWith("texture-quality");
+            if (!chosen) {
+                args.add("--texture-quality");
+                args.add(String.valueOf(texLevel));
+            }
         }
 
         if (diagnostics && !args.contains("--log-spikes")) args.add("--log-spikes");
         // The phone layout of the Meitou HUD: the command dock's parts larger and one at a time (MobileHud).
         if (mobileHud && !args.contains("--mobile-hud")) args.add("--mobile-hud");
-        boolean chosen = false;
-        for (String a : args) chosen |= a.endsWith("texture-quality");
-        if (!chosen) {
-            args.add("--texture-quality");
-            args.add(String.valueOf(texLevel));
-        }
         return args.toArray(new String[0]);
     }
 
@@ -600,6 +595,28 @@ public class ClrActivity extends Activity {
             android.view.Choreographer.getInstance().postFrameCallback(this);
         }
     };
+
+    /** Preferences of the game's process alone: whether the player has answered the microphone question. */
+    private static final String VOICE_PREFS = "voice_chat", MIC_ANSWERED = "microphone_answered";
+    private static final int MIC_REQUEST = 1;
+
+    /**
+     * Kenshi's multiplayer has voice chat, which needs the microphone: asked once, while the game loads. The answer stands (a refusal is
+     * changed in the phone's app settings), and a grant works at once, without a restart.
+     */
+    private void askForMicrophone() {
+        String mic = android.Manifest.permission.RECORD_AUDIO;
+        if (checkSelfPermission(mic) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                || getSharedPreferences(VOICE_PREFS, MODE_PRIVATE).getBoolean(MIC_ANSWERED, false)) return;
+        requestPermissions(new String[] { mic }, MIC_REQUEST);
+    }
+
+    @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request != MIC_REQUEST || results.length == 0) return;   // no results: the question was interrupted, ask at the next start
+        getSharedPreferences(VOICE_PREFS, MODE_PRIVATE).edit().putBoolean(MIC_ANSWERED, true).apply();
+        Log.i(TAG, "microphone " + (results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED ? "allowed" : "refused"));
+    }
 
     @Override protected void onResume() {
         super.onResume();

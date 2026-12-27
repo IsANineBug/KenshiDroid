@@ -140,11 +140,19 @@ public final class ReportSummary {
 
     /** The preset (or that args.txt replaces it), texture quality, 3D resolution and mod count, in one line. */
     private static String emailSettings(InstanceSettings s, File gamePath) {
-        int scale = s.getKenshi3dScale();
-        if (scale <= 0) scale = com.kenshidroid.game.KenshiEngine.presetRenderScale(s.getKenshiPreset());
-        return (new File(gamePath, "args.txt").isFile() ? "args.txt" : com.kenshidroid.game.KenshiEngine.presetLabel(s.getKenshiPreset()))
-                + ", textures " + com.kenshidroid.game.KenshiEngine.textureQualityLabel(s.getKenshiTexQuality()).replaceAll(" \\(\\d+\\)$", "")
-                + ", 3D " + scale + " %, " + com.kenshidroid.game.KenshiEngine.activeMods(gamePath).size() + " mods";
+        com.kenshidroid.game.KenshiGraphics g = new com.kenshidroid.game.KenshiGraphics(s, gamePath);
+        return (new File(gamePath, "args.txt").isFile() ? "args.txt" : presetInForce(s, g))
+                + ", textures " + texturesInForce(g).replaceAll(" \\(\\d+\\)$", "")
+                + ", 3D " + g.scalePercent() + " %, " + com.kenshidroid.game.KenshiEngine.activeMods(gamePath).size() + " mods";
+    }
+
+    /** The preset, and whether its values were changed in the game since. */
+    private static String presetInForce(InstanceSettings s, com.kenshidroid.game.KenshiGraphics g) {
+        return com.kenshidroid.game.KenshiEngine.presetLabel(s.getKenshiPreset()) + (g.preset() < 0 ? " changed in the game" : "");
+    }
+
+    private static String texturesInForce(com.kenshidroid.game.KenshiGraphics g) {
+        return g.textures() < 0 ? "mixed" : com.kenshidroid.game.KenshiEngine.textureQualityLabel(g.textures());
     }
 
     /** The diagnosis, each finding without the advice after its colon (that is in report.txt). */
@@ -199,16 +207,15 @@ public final class ReportSummary {
         String origin = driver != null && com.kenshidroid.game.KenshiDrivers.BUILTIN_ID.equals(driver.id) ? "built-in: " : "imported: ";
         sb.append("Driver   : ").append(driver != null ? origin + driver.name + " (" + driver.library.getName() + ")"
                 : "the phone's own").append('\n');
+        com.kenshidroid.game.KenshiGraphics g = new com.kenshidroid.game.KenshiGraphics(s, gamePath);
         sb.append("Video    : render scale ").append(s.getRenderScalePercent()).append(" %")
-          .append(", textures ").append(com.kenshidroid.game.KenshiEngine.textureQualityLabel(s.getKenshiTexQuality()))
-          .append(", FPS cap ").append(s.getFpsCap() > 0 ? String.valueOf(s.getFpsCap()) : "off").append('\n');
+          .append(", textures ").append(texturesInForce(g))
+          .append(", FPS cap ").append(g.fps() > 0 ? String.valueOf(g.fps()) : g.fps() == 0 ? "off" : "set in the game").append('\n');
         File args = new File(gamePath, "args.txt");
-        int scale3d = s.getKenshi3dScale();
-        sb.append("3D       : ").append(scale3d > 0 ? scale3d + " % of the screen (chosen)"
-                : com.kenshidroid.game.KenshiEngine.presetRenderScale(s.getKenshiPreset()) + " % of the screen (preset)")
-          .append('\n');
+        sb.append("3D       : ").append(g.scalePercent()).append(" % of the screen (")
+          .append(g.scale() > 0 ? "chosen" : g.scale() == 0 ? "preset" : "set in the game").append(")\n");
         sb.append("Options  : ").append(args.isFile() ? "args.txt: " + readFirstLines(args)
-                : "preset " + com.kenshidroid.game.KenshiEngine.presetLabel(s.getKenshiPreset()) + ": "
+                : "preset " + presetInForce(s, g) + ": "
                   + String.join(" ", com.kenshidroid.game.KenshiEngine.presetArgs(s.getKenshiPreset()))).append('\n');
         sb.append("Language : ").append(com.kenshidroid.game.KenshiLanguage.current(gamePath)).append('\n');
         List<String> mods = com.kenshidroid.game.KenshiEngine.activeMods(gamePath);
@@ -494,7 +501,7 @@ public final class ReportSummary {
 
     /** What helps against Android closing the game for memory, with only the settings that can still go lower. */
     private static String memoryAdvice(GameInstance gi) {
-        boolean lowest = gi != null && gi.settings().getKenshiTexQuality() >= com.kenshidroid.game.KenshiEngine.LOWEST_TEXTURES;
+        boolean lowest = gi != null && new com.kenshidroid.game.KenshiGraphics(gi).textures() >= com.kenshidroid.game.KenshiEngine.LOWEST_TEXTURES;
         return "restart the phone and close other apps, fewer texture-heavy mods, "
                 + (lowest ? "Texture quality is already the lowest (the phone has too little free memory)."
                           : "lower Texture quality in the instance settings.");

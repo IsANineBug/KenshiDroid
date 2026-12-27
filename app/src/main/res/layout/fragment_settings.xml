@@ -233,29 +233,16 @@
             android:text="@string/kp_hint"
             android:textAppearance="?attr/textAppearanceBodySmall" />
 
-        <RadioGroup
-            android:id="@+id/rg_kenshi_preset"
+        <!-- Filled by SettingsFragment.bindKenshiTextures: a button per preset (item_kenshi_choice). -->
+        <LinearLayout
+            android:id="@+id/ll_kp_choices"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginTop="8dp">
-            <RadioButton
-                android:id="@+id/rb_kp_0"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/kp_minimal" />
-            <RadioButton
-                android:id="@+id/rb_kp_1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/kp_medium" />
-            <RadioButton
-                android:id="@+id/rb_kp_2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/kp_high" />
-            <RadioButton
-                android:id="@+id/rb_kp_3"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="@string/kp_ultra" />
-        </RadioGroup>
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+        <include
+            android:id="@+id/kp_status"
+            layout="@layout/item_kenshi_status" />
       </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -295,40 +282,17 @@
                 android:text="@string/kq_hint"
                 android:textAppearance="?attr/textAppearanceBodySmall" />
 
-            <!-- MeitouClient's own five texture levels (texture-quality 0..4). -->
-            <RadioGroup
-                android:id="@+id/rg_texq_kenshi"
+            <!-- MeitouClient's own five texture levels (texture-quality 0..4), a button each (item_kenshi_choice). -->
+            <LinearLayout
+                android:id="@+id/ll_kq_choices"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginTop="8dp">
-                <RadioButton
-                    android:id="@+id/rb_kq_0"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/kq_max" />
-                <RadioButton
-                    android:id="@+id/rb_kq_1"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/kq_high" />
-                <RadioButton
-                    android:id="@+id/rb_kq_2"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/kq_medium" />
-                <RadioButton
-                    android:id="@+id/rb_kq_3"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/kq_low" />
-                <RadioButton
-                    android:id="@+id/rb_kq_4"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/kq_fugly" />
-            </RadioGroup>
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
         </LinearLayout>
+        <include
+            android:id="@+id/kq_status"
+            layout="@layout/item_kenshi_status" />
       </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
