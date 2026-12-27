@@ -293,6 +293,16 @@ public class ClrActivity extends Activity {
             // instance, as its files are named by their content. Unused on a GPU that reads BC.
             android.system.Os.setenv("KENSHIDROID_BC_CACHE_DIR",
                     new File(getFilesDir(), "bc_cache").getCanonicalPath(), true);
+            // Mesa's own disk cache of compiled shaders (Turnip, PanVK), which it keeps off on Android unless told
+            // otherwise. It writes each shader as it is compiled; MeitouClient's pipeline-cache.bin is written only on a
+            // normal exit, so after a crash or a swipe-away everything compiled again (~130 s on an Adreno 725). In files/,
+            // as cleaning apps empty the cache folder. Mesa keys it by driver, so every instance and driver shares it.
+            File shaderCache = new File(getFilesDir(), "shader_cache");
+            if (shaderCache.isDirectory() || shaderCache.mkdirs()) {
+                android.system.Os.setenv("MESA_SHADER_CACHE_DISABLE", "false", true);
+                android.system.Os.setenv("MESA_SHADER_CACHE_DIR", shaderCache.getCanonicalPath(), true);
+                android.system.Os.setenv("MESA_SHADER_CACHE_MAX_SIZE", "128M", true);
+            }
             applyUserVariables(gi.settings().getEnvVars());
             String[] args = kenshiArgs(new File(gamePath), gi.settings().getKenshiTexQuality(),
                     gi.settings().getKenshiPreset(), gi.settings().getKenshi3dScale(), gi.settings().getFpsCap(),

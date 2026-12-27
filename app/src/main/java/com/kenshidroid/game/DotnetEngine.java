@@ -87,19 +87,36 @@ public final class DotnetEngine {
         String[] names = am.list(assets);
         if (names == null) throw new IOException("no " + assets + " in this APK");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
-        byte[] buf = new byte[1 << 16];
-        for (String name : names) {
-            try (InputStream in = am.open(assets + "/" + name);
-                 OutputStream out = new FileOutputStream(new File(dir, name))) {
-                int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            }
-        }
+        int files = extractFolder(am, assets, names, dir, new byte[1 << 16]);
         try (FileOutputStream out = new FileOutputStream(stamp)) {
             out.write(Long.toString(apk).getBytes());
         }
-        Log.i(TAG, assets + ": " + names.length + " files extracted to " + dir);
+        Log.i(TAG, assets + ": " + files + " files extracted to " + dir);
         return dir;
+    }
+
+    /**
+     * Copies an asset folder's entries into dir, subfolders included (MeitouClient's Assets and locale), and returns the
+     * number of files. AssetManager.list gives a folder's entries and nothing for a file.
+     */
+    private static int extractFolder(AssetManager am, String assets, String[] names, File dir, byte[] buf) throws IOException {
+        int files = 0;
+        for (String name : names) {
+            String path = assets + "/" + name;
+            File target = new File(dir, name);
+            String[] inside = am.list(path);
+            if (inside != null && inside.length > 0) {
+                if (!target.isDirectory() && !target.mkdirs()) throw new IOException("cannot create " + target);
+                files += extractFolder(am, path, inside, target, buf);
+                continue;
+            }
+            try (InputStream in = am.open(path); OutputStream out = new FileOutputStream(target)) {
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            files++;
+        }
+        return files;
     }
 
     /** Runtime properties for coreclr_initialize: MeitouClient's (KenshiEngine.propertiesFor). */

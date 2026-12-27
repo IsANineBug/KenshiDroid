@@ -75,8 +75,9 @@ public final class KenshiEngine {
 
     /**
      * MeitouClient's options for a graphics preset, one argument per element. Minimal to High start from --low-end
-     * (MeitouClient's potato-PC settings: no shadows, reflections, AO or anti-aliasing, sparse grass, 3D at 0.83 of the
-     * screen); the options after it override its values, as MeitouClient reads its command line in order.
+     * (MeitouClient's potato-PC settings: no shadows, reflections, AO or anti-aliasing, sparse grass) with the 3D at 0.83
+     * of the screen and its earlier draw distances; the options after it override its values, as MeitouClient reads its
+     * command line in order.
      * High: --low-end with Ultra's light given back, the cheap part of Ultra's look (on an Adreno 750 Ultra's terrain,
      * objects and water reflections cost ~55 ms a frame, its shadows, SSAO and light shafts far less): shadows to the
      * same range as on Ultra, but on a 1024 map with the cheapest filter (objects took ~14 ms of ~24 on the Adreno 750
@@ -98,7 +99,11 @@ public final class KenshiEngine {
         if (preset >= 3) {
             java.util.Collections.addAll(a, "--no-gi", "--render-scale", "0.83");
         } else {
-            a.add("--low-end");
+            // MeitouClient 0.45 to 0.53 made --low-end coarser (its Potato tier: 3D at 0.75, objects to 4000, grass and
+            // plants at a quarter of their distance): these are its values as the presets were measured with.
+            java.util.Collections.addAll(a, "--low-end", "--render-scale", "0.83", "--object-distance", "5000",
+                    "--distant-range", "10", "--material-distance", "15000", "--terrain-error", "16",
+                    "--foliage-range", "4", "--grass-range", "8", "--foliage-lod", "1");
         }
         if (preset >= 3) {
             java.util.Collections.addAll(a, "--meitou", "ao,aa,water", "--faithful", "parallax,displace",

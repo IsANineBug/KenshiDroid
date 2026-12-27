@@ -1,5 +1,5 @@
 # Builds what the app needs from outside Gradle and puts it where Gradle picks it up:
-#   - MeitouClient's assemblies (meitou/, Release)       -> app/src/dotnet/assets/dotnet/meitou/
+#   - MeitouClient's assemblies and files (meitou/, Release) -> app/src/dotnet/assets/dotnet/meitou/
 #   - the startup hook (tools/kenshi/clrhooks)           -> app/src/dotnet/assets/dotnet/kenshihooks/
 #   - native libraries (natives/out, built by natives/*/build.ps1, and FreeType from FreeTypeSharp's
 #     Android package)                                    -> app/src/main/jniLibs/arm64-v8a/
@@ -24,6 +24,12 @@ $meitou = Join-Path $assets 'meitou'
 if (Test-Path $meitou) { Remove-Item -Recurse -Force $meitou }
 New-Item -ItemType Directory -Force $meitou | Out-Null
 Copy-Item (Join-Path $publish '*.dll') $meitou
+# The folders it reads beside its assemblies (Assets, locale: without them the game ends while loading). Not runtimes:
+# native libraries for every system, where Android's come from jniLibs.
+Get-ChildItem $publish -Directory | Where-Object { $_.Name -ne 'runtimes' } | ForEach-Object {
+    Copy-Item $_.FullName $meitou -Recurse
+    "MeitouClient: {0}/, {1} files" -f $_.Name, (Get-ChildItem $_.FullName -Recurse -File).Count
+}
 "MeitouClient: {0} assemblies" -f (Get-ChildItem $meitou -Filter *.dll).Count
 
 # The startup hook.
