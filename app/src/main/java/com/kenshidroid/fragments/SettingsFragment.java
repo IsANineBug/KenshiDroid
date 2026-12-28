@@ -380,6 +380,12 @@ public class SettingsFragment extends Fragment {
         Switch mobileHud = view.findViewById(R.id.sw_kenshi_mobile_hud);
         mobileHud.setChecked(inst.getKenshiMobileHud());
         mobileHud.setOnCheckedChangeListener((button, enabled) -> inst.setKenshiMobileHud(enabled));
+        // The Christmas event's own switch, shown on its days only: where its scenes end the game the player cannot reach the game's.
+        view.findViewById(R.id.card_kenshi_christmas).setVisibility(
+                com.kenshidroid.InstanceSettings.kenshiChristmasDays() ? View.VISIBLE : View.GONE);
+        Switch christmas = view.findViewById(R.id.sw_kenshi_christmas);
+        christmas.setChecked(inst.getKenshiChristmas());
+        christmas.setOnCheckedChangeListener((button, enabled) -> inst.setKenshiChristmas(enabled));
         foldable(view.findViewById(R.id.tv_kq_header), view.findViewById(R.id.ll_kq_body), R.string.kq_label);
         foldable(view.findViewById(R.id.tv_k3_header), view.findViewById(R.id.ll_k3_body), R.string.k3_label);
         foldable(view.findViewById(R.id.tv_kd_header), view.findViewById(R.id.ll_kd_body), R.string.kd_label);

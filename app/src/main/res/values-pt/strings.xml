@@ -447,6 +447,8 @@
     <string name="kenshi_performance_hint">A partir da próxima execução, o jogo registrará quadros lentos e tempos de simulação. O FPS pode cair. Jogue por 3 a 5 minutos e gere um relatório de erros antes de abrir o jogo novamente.</string>
     <string name="kenshi_mobile_hud">Interface móvel (teste)</string>
     <string name="kenshi_mobile_hud_hint"><b>Funciona só com o novo estilo de interface Meitou.</b> A interface do jogo adaptada ao celular:\n• barra esquerda: Esc, Shift, salvamento rápido, Alt, Ctrl e X, além dos atributos e do corpo do personagem;\n• barra direita: os menus do jogo, as ordens, a construção e o zoom, um de cada vez;\n• barra de hora e velocidade, janelas e menus maiores;\n• um aviso com som quando seus personagens são atacados.\nAinda em desenvolvimento.</string>
+    <string name="kenshi_christmas">Evento de Natal</string>
+    <string name="kenshi_christmas_hint">De 23 a 31 de dezembro o jogo tem uma cena de Natal no menu principal, gorros e barbas, luzes, árvores e neve.\n<b>Desligado:</b> o jogo inicia sem nada disso, não importa o que esteja ligado dentro do jogo. Desligue se o jogo fechar ao iniciar.\nCom gráficos Mali já vem desligado: nos celulares dos quais recebemos relatórios, o menu de Natal fechava o jogo.</string>
     <string name="kd_system">O do celular (sistema)</string>
     <string name="kd_builtin">Turnip v26 b10, Mesa 26.3 (integrado)</string>
     <string name="kd_import">Importar um driver (.zip ou .so)…</string>

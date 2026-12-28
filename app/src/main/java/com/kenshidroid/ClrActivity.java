@@ -271,6 +271,8 @@ public class ClrActivity extends Activity {
             // GPUs without BC textures: libvulkan.so re-encodes them to ETC2/EAC; DotnetEngine has
             // turned the engine's GPU encoder off for it (propertiesFor, above).
             if (DotnetEngine.bcConversion(gi)) android.system.Os.setenv("RIMDROID_BC_CONVERT", "1", true);
+            // The Christmas event switched off in the launcher: none of it this run, whatever the game's own switches say.
+            if (!gi.settings().getKenshiChristmas()) android.system.Os.setenv("MEITOU_CHRISTMAS", "0", true);
             // MeitouClient finds the player's files and its own data folder as on desktop (its
             // docs/launch-options.md); the startup hook makes the data folder the working directory.
             File data = com.kenshidroid.game.KenshiEngine.dataDir(gi);

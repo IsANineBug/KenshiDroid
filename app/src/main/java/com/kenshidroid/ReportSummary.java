@@ -211,6 +211,8 @@ public final class ReportSummary {
         sb.append("Video    : render scale ").append(s.getRenderScalePercent()).append(" %")
           .append(", textures ").append(texturesInForce(g))
           .append(", FPS cap ").append(g.fps() > 0 ? String.valueOf(g.fps()) : g.fps() == 0 ? "off" : "set in the game").append('\n');
+        if (InstanceSettings.kenshiChristmasDays())
+            sb.append("Christmas: ").append(s.getKenshiChristmas() ? "on (the game's own switches decide)" : "off in the launcher").append('\n');
         File args = new File(gamePath, "args.txt");
         sb.append("3D       : ").append(g.scalePercent()).append(" % of the screen (")
           .append(g.scale() > 0 ? "chosen" : g.scale() == 0 ? "preset" : "set in the game").append(")\n");

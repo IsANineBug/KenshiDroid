@@ -238,6 +238,25 @@ public class InstanceSettings {
         p.edit().putBoolean(pfx + "kenshi_mobile_hud", enabled).apply();
     }
 
+    /**
+     * Kenshi: MeitouClient's Christmas event (23 to 31 December: a scene on the main menu, hats and beards, lights, trees, snow).
+     * Off, the game starts without any of it (MEITOU_CHRISTMAS=0), whatever its own switches say. Off by default on a Mali: there the
+     * menu scene ended the game at every start (reports 28122026_1207 and _1007), before the player could reach those switches.
+     */
+    public boolean getKenshiChristmas() {
+        return p.getBoolean(pfx + "kenshi_christmas", !GpuInfo.query().isMali());
+    }
+
+    public void setKenshiChristmas(boolean enabled) {
+        p.edit().putBoolean(pfx + "kenshi_christmas", enabled).apply();
+    }
+
+    /** Whether MeitouClient's Christmas event runs today: 23 to 31 December by the phone's clock, as the engine counts it. */
+    public static boolean kenshiChristmasDays() {
+        java.util.Calendar now = java.util.Calendar.getInstance();
+        return now.get(java.util.Calendar.MONTH) == java.util.Calendar.DECEMBER && now.get(java.util.Calendar.DAY_OF_MONTH) >= 23;
+    }
+
     // --- Kenshi's 3D resolution: MeitouClient's --render-scale in percent of the screen, 0 = as the preset has it.
     // 67 % is the floor: below it the world turns to mush (and a stored 50 from 0.1.1's first builds reads as 0). ---
     public static final int[] KENSHI_3D_SCALES = { 0, 100, 83, 67 };

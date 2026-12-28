@@ -462,6 +462,8 @@
     <string name="kenshi_performance_hint">Starting with the next launch, records slow frames and simulation timings. May lower FPS. Play for 3–5 minutes, then create a bug report before launching again.</string>
     <string name="kenshi_mobile_hud">Mobile interface (test)</string>
     <string name="kenshi_mobile_hud_hint"><b>Works only with the new Meitou interface style.</b> The game\'s interface laid out for a phone:\n• left bar: Esc, Shift, quick save, Alt, Ctrl and X, and your character\'s stats and body;\n• right bar: the game\'s menus, orders, building and zoom, opened one at a time;\n• larger time and speed bar, windows and menus;\n• a message with a sound when your characters are attacked.\nStill being built.</string>
+    <string name="kenshi_christmas">Christmas event</string>
+    <string name="kenshi_christmas_hint">From December 23 to 31 the game has a Christmas scene on the main menu, hats and beards, lights, trees and snow.\n<b>Off:</b> the game starts without any of it, whatever is switched on inside the game. Turn it off if the game closes at the start.\nWith Mali graphics it is off from the start: on the phones we have reports from, the Christmas menu closed the game.</string>
     <string name="kd_system">The phone\'s own (system)</string>
     <string name="kd_builtin">Turnip v26 b10, Mesa 26.3 (built-in)</string>
     <string name="kd_import">Import a driver (.zip or .so)…</string>

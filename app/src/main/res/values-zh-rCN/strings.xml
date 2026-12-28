@@ -444,6 +444,8 @@
     <string name="kenshi_performance_hint">下次启动游戏时开始记录耗时较长的帧和模拟耗时，可能会降低帧率。请游玩 3–5 分钟，退出后在再次启动游戏前生成错误报告。</string>
     <string name="kenshi_mobile_hud">移动界面（测试）</string>
     <string name="kenshi_mobile_hud_hint"><b>仅适用于新的 Meitou 界面风格。</b>为手机布置的游戏界面：\n• 左侧栏：Esc、Shift、快速保存、Alt、Ctrl 和 X，以及角色的属性和身体状态；\n• 右侧栏：游戏菜单、命令、建造和缩放，逐一打开；\n• 更大的时间和速度栏、窗口与菜单；\n• 角色遭到攻击时显示提示并播放声音。\n仍在开发中。</string>
+    <string name="kenshi_christmas">圣诞活动</string>
+    <string name="kenshi_christmas_hint">12 月 23 日至 31 日，游戏主菜单会显示圣诞场景，角色戴圣诞帽和胡子，还有彩灯、圣诞树和雪。\n<b>关闭：</b>无论游戏内如何设置，游戏启动时都不带这些内容。如果游戏在启动时就关闭，请关掉它。\n使用 Mali 图形的手机默认关闭：在我们收到报告的手机上，圣诞主菜单会让游戏关闭。</string>
     <string name="kd_system">手机自带（系统）</string>
     <string name="kd_builtin">Turnip v26 b10, Mesa 26.3（内置）</string>
     <string name="kd_import">导入驱动（.zip 或 .so）…</string>
