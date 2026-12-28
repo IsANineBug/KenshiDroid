@@ -1,0 +1,202 @@
+name: Build KenshiDroid SDA
+
+# For KenshiDroid 0.1.5 with JavaSteam 1.8.0. Run manually from Actions.
+# The patch is local to the runner. No Steam credentials, signing secrets or repository writes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      ORG_GRADLE_PROJECT_dotnetEngine: 'true'
+    steps:
+      - name: Check out the launcher
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Prefer a Steam Guard code when Steam offers one
+        shell: bash
+        run: |
+          set -eu
+          patchfile="$(mktemp)"
+          trap 'rm -f "$patchfile"' EXIT
+          cat > "$patchfile" <<'STEAM_GUARD_PATCH'
+          diff --git a/app/src/main/java/com/kenshidroid/SteamDownloadSpike.java b/app/src/main/java/com/kenshidroid/SteamDownloadSpike.java
+          --- a/app/src/main/java/com/kenshidroid/SteamDownloadSpike.java
+          +++ b/app/src/main/java/com/kenshidroid/SteamDownloadSpike.java
+          @@ -8,3 +8,3 @@
+           import in.dragonbra.javasteam.steam.authentication.CredentialsAuthSession;
+          -import in.dragonbra.javasteam.steam.authentication.IAuthenticator;
+          +import com.kenshidroid.steam.CodeFirstAuthenticator;
+           import in.dragonbra.javasteam.steam.authentication.SteamAuthentication;
+          @@ -196,3 +196,4 @@
+                       details.deviceFriendlyName = "KenshiDroid";
+          -            details.authenticator = new PushAuthenticator();
+          +            var authenticator = new DownloadAuthenticator();
+          +            details.authenticator = authenticator;
+           
+          @@ -200,3 +201,7 @@
+                               new SteamAuthentication(steamClient).beginAuthSessionViaCredentials(details).get();
+          -            progress("Approve the sign-in in your Steam Mobile app...");
+          +            if (authenticator.prepare(session)) {
+          +                progress("Approve the sign-in in your Steam Mobile app...");
+          +            } else {
+          +                progress("Checking Steam Guard...");
+          +            }
+           
+          @@ -458,9 +463,3 @@
+           
+          -    /** Approves via Steam Mobile push when possible; otherwise asks the UI for a Steam Guard code. */
+          -    private class PushAuthenticator implements IAuthenticator {
+          -        @Override
+          -        public CompletableFuture<Boolean> acceptDeviceConfirmation() {
+          -            Log.i(TAG, "acceptDeviceConfirmation -> true (Steam Mobile approval push)");
+          -            return CompletableFuture.completedFuture(Boolean.TRUE);
+          -        }
+          +    private final class DownloadAuthenticator extends CodeFirstAuthenticator {
+                   @Override
+          diff --git a/app/src/main/java/com/kenshidroid/steam/CodeFirstAuthenticator.java b/app/src/main/java/com/kenshidroid/steam/CodeFirstAuthenticator.java
+          new file mode 100644
+          index 0000000..b5e8a27
+          --- /dev/null
+          +++ b/app/src/main/java/com/kenshidroid/steam/CodeFirstAuthenticator.java
+          @@ -0,0 +1,32 @@
+          +package com.kenshidroid.steam;
+          +
+          +import in.dragonbra.javasteam.steam.authentication.CredentialsAuthSession;
+          +import in.dragonbra.javasteam.steam.authentication.IAuthenticator;
+          +
+          +import java.util.concurrent.CompletableFuture;
+          +
+          +import static in.dragonbra.javasteam.protobufs.steamclient.SteammessagesAuthSteamclient.EAuthSessionGuardType.k_EAuthSessionGuardType_DeviceCode;
+          +import static in.dragonbra.javasteam.protobufs.steamclient.SteammessagesAuthSteamclient.EAuthSessionGuardType.k_EAuthSessionGuardType_DeviceConfirmation;
+          +
+          +/** One instance per login. The existing UI still asks the user for the code. */
+          +public abstract class CodeFirstAuthenticator implements IAuthenticator {
+          +    private volatile boolean waitForPush = true;
+          +
+          +    /** Call before polling. The return value tells the UI whether to show a push prompt. */
+          +    public final boolean prepare(CredentialsAuthSession session) {
+          +        var choices = session.getAllowedConfirmations();
+          +        boolean pushFirst = !choices.isEmpty()
+          +                && choices.get(0).getConfirmationType() == k_EAuthSessionGuardType_DeviceConfirmation;
+          +        // JavaSteam 1.8.0 tries only the second option on false. Keep push if that
+          +        // option is missing or is anything other than an authenticator code.
+          +        boolean canUseCode = pushFirst && choices.size() > 1
+          +                && choices.get(1).getConfirmationType() == k_EAuthSessionGuardType_DeviceCode;
+          +        waitForPush = !canUseCode;
+          +        return pushFirst && waitForPush;
+          +    }
+          +
+          +    @Override
+          +    public final CompletableFuture<Boolean> acceptDeviceConfirmation() {
+          +        return CompletableFuture.completedFuture(waitForPush);
+          +    }
+          +}
+          diff --git a/app/src/main/java/com/kenshidroid/steam/SteamLogin.java b/app/src/main/java/com/kenshidroid/steam/SteamLogin.java
+          --- a/app/src/main/java/com/kenshidroid/steam/SteamLogin.java
+          +++ b/app/src/main/java/com/kenshidroid/steam/SteamLogin.java
+          @@ -12,3 +12,2 @@
+           import in.dragonbra.javasteam.steam.authentication.CredentialsAuthSession;
+          -import in.dragonbra.javasteam.steam.authentication.IAuthenticator;
+           import in.dragonbra.javasteam.steam.authentication.SteamAuthentication;
+          @@ -91,6 +90,3 @@
+                   details.deviceFriendlyName = "KenshiDroid";
+          -        details.authenticator = new IAuthenticator() {
+          -            @Override public CompletableFuture<Boolean> acceptDeviceConfirmation() {
+          -                return CompletableFuture.completedFuture(true);
+          -            }
+          +        var authenticator = new CodeFirstAuthenticator() {
+                       @Override public CompletableFuture<String> getDeviceCode(boolean wrong) {
+          @@ -106,4 +102,6 @@
+                   };
+          +        details.authenticator = authenticator;
+                   CredentialsAuthSession auth = new SteamAuthentication(client).beginAuthSessionViaCredentials(details).get();
+          -        if (onApprove != null) onApprove.run();
+          +        boolean needsApproval = authenticator.prepare(auth);
+          +        if (needsApproval && onApprove != null) onApprove.run();
+                   AuthPollResult poll = auth.pollingWaitForResult().get();
+          STEAM_GUARD_PATCH
+          if git apply --check --ignore-space-change "$patchfile" 2>/dev/null; then
+            git apply --ignore-space-change "$patchfile"
+          elif git apply --check --reverse --ignore-space-change "$patchfile" 2>/dev/null; then
+            echo "Code preference already applied."
+          else
+            echo "::error::The source changed. Check the patch against the selected branch."
+            git apply --check --ignore-space-change "$patchfile"
+            exit 1
+          fi
+
+      - name: Check out the same engine branch as upstream
+        uses: actions/checkout@v6
+        with:
+          repository: udarmolota/MeitouClient
+          ref: android
+          path: meitou
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Prepare Android tools
+        run: |
+          $sdk = $env:ANDROID_HOME
+          if (-not $sdk) { throw "Missing Android SDK" }
+          $manager = Get-ChildItem "$sdk/cmdline-tools" -Filter sdkmanager.bat -Recurse | Select-Object -First 1
+          if (-not $manager) { throw "sdkmanager.bat not found" }
+          $ndk = '27.0.12077973'
+          ("y`n" * 15) | & $manager.FullName "--sdk_root=$sdk" "ndk;$ndk" "cmake;3.22.1" "platforms;android-36"
+          if ($LASTEXITCODE -ne 0) { throw "Android SDK setup failed" }
+          "ANDROID_NDK_HOME=$sdk/ndk/$ndk" >> $env:GITHUB_ENV
+
+      - name: Cache native builds
+        id: cache-libs
+        uses: actions/cache@v5
+        with:
+          path: natives/out
+          key: kenshidroid-sda-ndk27-${{ hashFiles('natives/**/*.ps1') }}
+
+      - name: Build shaderc and OpenAL
+        if: steps.cache-libs.outputs.cache-hit != 'true'
+        run: |
+          ./natives/shaderc/build.ps1
+          ./natives/openal/build.ps1
+
+      - name: Build MeitouClient
+        run: ./tools/kenshi/build-meitou.ps1
+
+      - name: Package the app with the project's default test signature
+        run: ./gradlew.bat assembleRelease --no-daemon
+
+      - name: Verify the APK signature
+        run: |
+          $apk = @(Get-ChildItem app/build/outputs/apk/release -Filter 'kenshidroid-release-*.apk')
+          if ($apk.Count -ne 1) { throw "Expected exactly one release APK" }
+          $tools = Get-ChildItem "$env:ANDROID_HOME/build-tools" -Directory |
+            Where-Object { $_.Name -match '^\d+\.\d+\.\d+$' } |
+            Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+          & (Join-Path $tools.FullName 'apksigner.bat') verify --min-sdk-version 30 --print-certs $apk[0].FullName
+          if ($LASTEXITCODE -ne 0) { throw "APK verification failed" }
+          Get-FileHash -Algorithm SHA256 $apk[0].FullName | Format-List
+
+      - name: Upload the test APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: KenshiDroid-SDA
+          path: app/build/outputs/apk/release/kenshidroid-release-*.apk
+          if-no-files-found: error
+          retention-days: 7
